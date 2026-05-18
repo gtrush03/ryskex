@@ -1,0 +1,7 @@
+node_modules
+dist
+.vercel
+research
+IMAGE-PLAN.md
+IMAGE-PROMPTS.md
+src/assets/brand/_source

@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@1,2,300,400,500,600,700,800,900&display=swap");
+
+@theme {
+  /* Satoshi is now THE family. Weight + size differentiate, not face. */
+  --font-sans:    "Satoshi", system-ui, sans-serif;
+  --font-display: "Satoshi", system-ui, sans-serif;
+  --font-mono:    "Satoshi", ui-monospace, monospace;
+
+  /* Legacy alias — keep so components referencing --font-serif don't break. */
+  --font-serif:   "Satoshi", system-ui, sans-serif;
+
+  /* Grounds (4) */
+  --color-paper: #F4F1EA;
+  --color-mist:  #E8E4DA;
+  --color-ink:   #0B0F1E;
+  --color-deep:  #050814;
+
+  /* Frame + nested cards (BloomFi-style outer/inner system) */
+  --color-frame:        #04284D;   /* deep institutional blue outer body bg (matches hero base) */
+  --color-card-dark:    #0B2F52;   /* deep brand-blue feature card */
+  --color-card-light:   #F4F0E8;   /* slightly warm card for feature row */
+  --color-lavender:     #1C6AB0;   /* brand-blue mid tone (was lavender) */
+  --color-skyblue:      #CDDEEF;   /* pale brand-blue (hero gradient top) */
+  --color-purple-bloom: #04284D;   /* deep brand-blue (hero gradient bottom) */
+
+  /* Brand — RYSKEX institutional blue + emerald green */
+  --color-cobalt:    #0B5199;
+  --color-cobalt-300: #6E9CC8;
+  --color-violet:    #1C6AB0;
+  --color-cyan:      #2E9A53;
+  --color-gold:      #2E9A53;
+
+  /* Brand blue ramp (additive) */
+  --color-blue-50:  #EAF1F8;
+  --color-blue-100: #CDDEEF;
+  --color-blue-300: #6E9CC8;
+  --color-blue-500: #1C6AB0;
+  --color-blue-600: #0B5199;
+  --color-blue-700: #08407A;
+  --color-blue-900: #04284D;
+
+  /* Brand green ramp (additive) */
+  --color-green-50:  #EAF6EE;
+  --color-green-100: #CCE9D5;
+  --color-green-300: #74C290;
+  --color-green-500: #43AE69;
+  --color-green-600: #2E9A53;
+  --color-green-700: #1F7B40;
+  --color-green-900: #0F4D28;
+
+  /* Explicit brand-accent token */
+  --color-node-green: #2E9A53;
+
+  /* Semantic */
+  --color-success: #2E9A53;
+  --color-warning: #C77A1E;
+  --color-info:    #0B5199;
+  --color-error:   #C32B41;
+
+  /* Text */
+  --color-text:     #0B0F1E;
+  --color-muted:    #5C6475;
+  --color-secondary: #3F4658;
+  --color-rule:     #D4CCBC;
+  --color-rule-dark: rgba(244,241,234,0.12);
+
+  --color-accent: #0B5199;  /* legacy alias to cobalt */
+}
+
+/* ---- Card primitive ------------------------------------------------------ */
+
+.card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+  padding: 32px;
+  transition: border-color 150ms ease-out;
+}
+.card:hover { border-color: var(--color-ink); }
+
+/* ---- Outer frame / inner card (BloomFi-style shell) -------------------- */
+
+.outer-frame {
+  background: var(--color-frame);
+}
+
+.inner-card {
+  background: var(--color-paper);
+  border-radius: 28px;
+  margin: 24px;
+  overflow: clip;
+  min-height: calc(100vh - 48px);
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1280px) {
+  .inner-card {
+    margin: 16px auto;
+    min-height: calc(100vh - 32px);
+  }
+}
+
+/* Mobile — the 24px side margin wastes precious width on a 375px screen.
+   Trim to 10px and shrink the corner radius to match. */
+@media (max-width: 640px) {
+  .inner-card {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    margin-left: 10px;
+    margin-right: 10px;
+    width: auto;
+    border-radius: 18px;
+    min-height: calc(100vh - 20px);
+  }
+}
+
+.nested-card {
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.card-dark {
+  background: var(--color-card-dark);
+  color: var(--color-paper);
+  border-radius: 24px;
+}
+
+.hero-gradient {
+  background: linear-gradient(
+    180deg,
+    var(--color-skyblue)      0%,
+    var(--color-lavender)    45%,
+    var(--color-purple-bloom) 100%
+  );
+}
+
+/* Smooth cobalt premium gradient — single ONE oversized orb that extends
+   well beyond the section bounds, so no "rectangle peak" edges are visible.
+   Matches body frame color so the seam disappears. */
+.hero-cobalt {
+  position: relative;
+  background: #04284D;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* The cobalt hero carries NO own border-radius: the .inner-card clips it to
+   the rounded frame via overflow:clip. A square dark hero clipped round always
+   yields a clean dark corner — and since --color-frame is the same #04284D,
+   any sub-pixel bleed past the clip is dark-on-dark and invisible. (Earlier
+   per-corner radius rules caused cream wedges when the responsive values fell
+   out of sync — removed.) */
+
+.hero-cobalt::before {
+  content: "";
+  position: absolute;
+  /* Confined to the inner third — keeps the edges pure #04284D to match the frame */
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(28% 42% at 50% 55%, rgba(28, 106, 176, 0.34) 0%, transparent 60%);
+  filter: blur(40px);
+  animation: cobalt-pulse 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.hero-cobalt > * { position: relative; z-index: 1; }
+
+@keyframes cobalt-pulse {
+  0%   { transform: translate(-4%, 2%) scale(1);    opacity: 0.85; }
+  50%  { transform: translate(2%, -3%) scale(1.10); opacity: 1;    }
+  100% { transform: translate(-2%, 3%) scale(0.95); opacity: 0.9;  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cobalt::before { animation: none !important; }
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+/* Mobile overflow guard — the site is desktop-first; clamp any stray
+   wide element so the page only ever scrolls vertically. The outer frame
+   clips any descendant that overflows horizontally, so a stray-wide child
+   can never widen the layout viewport or the inner-card. */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.outer-frame {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  /* Satoshi-led. One family across the entire site. */
+  font-family: var(--font-sans);
+  background: var(--color-frame);
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  font-feature-settings: "tnum" 1, "lnum" 1, "ss01" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---- Family utilities ---------------------------------------------------- */
+
+/* Legacy .serif — no actual serif anymore. Satoshi 500 with subtle stylistic set. */
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.sans {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+/* Mono-effect via tabular numerals + tracking. Same Satoshi family. */
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.04em;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Display register — Satoshi 500 with stylistic set + tabular nums. */
+.serif-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-feature-settings: "ss01" 1, "tnum" 1;
+}
+
+/* ---- Editorial utilities ------------------------------------------------- */
+
+/* Eyebrow — Satoshi 500, 11px, uppercase, wide tracking. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  color: var(--color-muted);
+}
+
+/* Hero dek / intro lede — 18px Satoshi. */
+.lede {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+/* Editorial drop cap — first paragraph of long-form. Satoshi 700, cobalt. */
+.drop-cap::first-letter,
+.drop-cap > p:first-child::first-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-cobalt);
+  -webkit-initial-letter: 4;
+  initial-letter: 4;
+  margin-right: 0.08em;
+}
+
+/* 1px hairline rule — sections, dividers, under-headlines. */
+.hairline {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--color-rule);
+  border: 0;
+}
+
+/* Tabular numerals for any stat. */
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---- Brand gradient utilities ------------------------------------------- */
+
+/* Hero gradient — multi-stop aurora over deep ink base. */
+.hero-aurora {
+  background:
+    radial-gradient(circle at 25% 35%, rgba(11,81,153,0.38) 0%, transparent 50%),
+    radial-gradient(circle at 75% 65%, rgba(28,106,176,0.30) 0%, transparent 55%),
+    radial-gradient(circle at 50% 90%, rgba(46,154,83,0.18) 0%, transparent 45%),
+    linear-gradient(135deg, #050814 0%, #0B0F1E 100%);
+}
+
+/* Card halo on hover — cobalt outline + cobalt-tinted drop shadow. */
+.card-halo {
+  transition: box-shadow 200ms cubic-bezier(0.22,1,0.36,1);
+}
+.card-halo:hover {
+  box-shadow: 0 0 0 1px #0B5199, 0 30px 60px -20px rgba(11,81,153,0.25);
+}
+
+/* Section divider — thin horizon line. */
+.section-fade {
+  background: linear-gradient(180deg, transparent 0%, rgba(11,15,30,0.04) 100%);
+}
+
+/* Bloomberg ticker register — wordmark + status badges. Satoshi 700. */
+.ticker {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---- Selection ----------------------------------------------------------- */
+
+::selection {
+  background: var(--color-cobalt);
+  color: var(--color-paper);
+}
+
+/* ---- Focus --------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+  border-radius: 2px;
+  scroll-behavior: smooth; /* smooth scroll ONLY for keyboard focus */
+}
+
+/* ---- Reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
